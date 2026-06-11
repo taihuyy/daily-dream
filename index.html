@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日梦境 - 网页原型</title>
+  <style>
+    :root {
+      --bg: #0a1020;
+      --bg-soft: #101833;
+      --panel: rgba(18, 25, 52, 0.92);
+      --panel-strong: rgba(26, 36, 74, 0.96);
+      --text: #eef1ff;
+      --muted: #9ea8d5;
+      --line: rgba(255, 255, 255, 0.08);
+      --primary: #8a7dff;
+      --primary-2: #5de1ff;
+      --success: #63e0a4;
+      --warning: #ffca7a;
+      --chip: rgba(138, 125, 255, 0.16);
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(93, 225, 255, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(138, 125, 255, 0.25), transparent 32%),
+        linear-gradient(160deg, #060914 0%, #0a1020 45%, #11193a 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .prototype-shell {
+      width: min(100%, 1200px);
+      display: grid;
+      grid-template-columns: 420px minmax(280px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .phone {
+      height: 844px;
+      background: linear-gradient(180deg, rgba(10, 16, 32, 0.95), rgba(17, 25, 58, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 42px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px 18px 110px;
+      scrollbar-width: none;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(93, 225, 255, 0.08), transparent 20%),
+        radial-gradient(circle at 100% 10%, rgba(138, 125, 255, 0.12), transparent 28%);
+    }
+
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 18px;
+      padding: 0 6px;
+    }
+
+    .notch {
+      width: 130px;
+      height: 28px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.4);
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-top: 8px;
+    }
+
+    .topbar.center-title {
+      justify-content: center;
+      position: relative;
+    }
+
+    .back-btn,
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero-card,
+    .card,
+    .tile,
+    .post-card,
+    .comment-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-card {
+      padding: 22px;
+      background: linear-gradient(160deg, rgba(138, 125, 255, 0.28), rgba(14, 20, 44, 0.92));
+    }
+
+    .hero-card h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-card p {
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .ghost-btn:hover,
+    .bottom-nav button:hover,
+    .choice-card:hover,
+    .tag:hover,
+    .mini-action:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      color: #08101c;
+      background: linear-gradient(135deg, #9f95ff, #6ce7ff);
+      box-shadow: 0 10px 24px rgba(93, 225, 255, 0.25);
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .spacer-16 { height: 16px; }
+    .spacer-20 { height: 20px; }
+    .spacer-24 { height: 24px; }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      font-size: 17px;
+    }
+
+    .card {
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 24px;
+      margin-top: 6px;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .choice-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .choice-card h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .choice-card p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .input-panel {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 16px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: none;
+      line-height: 1.6;
+    }
+
+    .tag-row,
+    .filter-row,
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag,
+    .mini-action {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--chip);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .mini-action {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .recording-stage {
+      text-align: center;
+      padding: 12px 8px 22px;
+    }
+
+    .record-orb {
+      width: 160px;
+      height: 160px;
+      margin: 22px auto 18px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(108, 231, 255, 0.75), rgba(138, 125, 255, 0.22) 45%, rgba(138, 125, 255, 0.08) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      box-shadow: 0 0 60px rgba(108, 231, 255, 0.12);
+    }
+
+    .wave {
+      height: 52px;
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg,
+          rgba(255, 255, 255, 0.06) 0%,
+          rgba(255, 255, 255, 0.12) 10%,
+          rgba(255, 255, 255, 0.05) 20%,
+          rgba(255, 255, 255, 0.18) 30%,
+          rgba(255, 255, 255, 0.06) 40%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(255, 255, 255, 0.05) 60%,
+          rgba(255, 255, 255, 0.15) 70%,
+          rgba(255, 255, 255, 0.07) 80%,
+          rgba(255, 255, 255, 0.12) 90%);
+    }
+
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .bubble {
+      max-width: 84%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .bubble.ai {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      align-self: flex-start;
+    }
+
+    .bubble.user {
+      background: linear-gradient(135deg, rgba(138, 125, 255, 0.75), rgba(93, 225, 255, 0.45));
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .progress-card {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .progress-bar {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 68%;
+      height: 100%;
+      background: linear-gradient(90deg, #8a7dff, #63e0a4);
+      border-radius: inherit;
+    }
+
+    .sticky-cta {
+      position: sticky;
+      bottom: 20px;
+      padding-top: 12px;
+      background: linear-gradient(180deg, rgba(10, 16, 32, 0), rgba(10, 16, 32, 0.9) 38%);
+    }
+
+    .result-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #08101c;
+      background: linear-gradient(135deg, #63e0a4, #6ce7ff);
+      font-weight: 700;
+    }
+
+    .image-preview {
+      height: 280px;
+      border-radius: 24px;
+      background:
+        linear-gradient(160deg, rgba(23, 28, 58, 0.15), rgba(4, 7, 14, 0.4)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='800' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236b69ff'/%3E%3Cstop offset='1' stop-color='%23162a48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='460' cy='170' r='88' fill='%236ce7ff' opacity='0.4'/%3E%3Cpath d='M80 520C180 440 240 430 330 490C380 522 430 520 520 452V720H80Z' fill='%23081120' opacity='0.7'/%3E%3Cpath d='M110 490C180 430 240 412 308 442C360 464 412 454 488 405' stroke='white' stroke-opacity='0.32' stroke-width='5' fill='none'/%3E%3Crect x='222' y='302' width='150' height='220' rx='26' fill='%23dfe6ff' fill-opacity='0.12'/%3E%3Ccircle cx='260' cy='338' r='12' fill='white' fill-opacity='0.48'/%3E%3Ccircle cx='312' cy='338' r='12' fill='white' fill-opacity='0.48'/%3E%3Ccircle cx='352' cy='338' r='12' fill='white' fill-opacity='0.48'/%3E%3C/svg%3E") center/cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .toggle-row,
+    .detail-meta,
+    .author-row,
+    .comment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8a7dff, #63e0a4);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      right: 3px;
+      top: 3px;
+    }
+
+    .post-card {
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .post-cover {
+      height: 156px;
+      margin: 12px 0;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(138, 125, 255, 0.55), rgba(93, 225, 255, 0.2)),
+        linear-gradient(180deg, rgba(5, 8, 20, 0.3), rgba(5, 8, 20, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-cover::after {
+      content: "";
+      position: absolute;
+      inset: auto 12% 18px 12%;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      filter: blur(20px);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8a7dff, #6ce7ff);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #08101c;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .author-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .action-row {
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .action-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      padding: 10px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(9, 13, 28, 0.88);
+      backdrop-filter: blur(16px);
+      display: flex;
+      justify-content: space-around;
+      z-index: 12;
+    }
+
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      cursor: pointer;
+      min-width: 62px;
+    }
+
+    .bottom-nav button.active {
+      color: #fff;
+    }
+
+    .bottom-nav .center {
+      margin-top: -26px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #9f95ff, #6ce7ff);
+      color: #08101c;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(93, 225, 255, 0.24);
+    }
+
+    .side-panel {
+      padding: 24px;
+      background: rgba(8, 13, 28, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .side-panel h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .side-panel p {
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .panel-block {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .screen-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .screen-jump {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .screen-jump.active {
+      background: linear-gradient(135deg, rgba(138, 125, 255, 0.35), rgba(93, 225, 255, 0.12));
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .feature-list div {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phone-frame-label {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.04);
+      z-index: 8;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        padding: 16px;
+      }
+
+      .prototype-shell {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .side-panel {
+        width: min(100%, 640px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="prototype-shell">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="phone-frame-label">每日梦境 Mobile Prototype</div>
+
+      <section class="screen active" data-screen="welcome">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div style="height: 120px;"></div>
+        <div class="hero-card">
+          <div class="badge">BETA</div>
+          <div class="spacer-16"></div>
+          <h1>每日梦境</h1>
+          <p>醒来后，别让梦悄悄消失。用 AI 帮你把模糊的碎片回忆、整理、生成并留下来。</p>
+          <button class="primary-btn" data-go="home">进入梦境</button>
+        </div>
+        <div class="spacer-24"></div>
+        <div class="card">
+          <h3>这个原型能演示什么</h3>
+          <p>包含记录、AI 追问、整理结果、图片生成、广场浏览和详情互动，适合先拿去讲思路和确认页面结构。</p>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="home">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar">
+          <div>
+            <p class="muted">早安，昨夜做梦了吗</p>
+            <h2>今天的梦，还记得多少？</h2>
+          </div>
+          <button class="icon-btn">◌</button>
+        </div>
+        <div class="hero-card">
+          <h1 style="font-size:24px;">记录今天的梦</h1>
+          <p>用文字或语音，先把还记得的碎片留下。剩下的，让 AI 帮你慢慢拼完整。</p>
+          <button class="primary-btn" data-go="record-choice">开始记录</button>
+        </div>
+        <div class="spacer-20"></div>
+        <div class="section-title">
+          <h3>最近一次梦境</h3>
+          <span class="muted">昨夜 06:28</span>
+        </div>
+        <div class="card" data-go="dream-detail" style="cursor:pointer;">
+          <h3>雨夜列车上的旧同学</h3>
+          <p>我坐在一列很旧的火车上，车厢里坐着小时候的同学，但大家都沉默不语，窗外一直在下雨……</p>
+        </div>
+        <div class="spacer-20"></div>
+        <div class="section-title">
+          <h3>梦境记录</h3>
+          <span class="muted">连续 3 天</span>
+        </div>
+        <div class="stats">
+          <div class="stat-box">
+            <span class="muted">已保存</span>
+            <strong>12</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted">已分享</span>
+            <strong>5</strong>
+          </div>
+        </div>
+        <nav class="bottom-nav">
+          <button class="active" data-go="home"><span>首页</span></button>
+          <button data-go="square"><span>广场</span></button>
+          <button class="center" data-go="record-choice"><span>记录</span></button>
+          <button data-go="profile"><span>我的</span></button>
+        </nav>
+      </section>
+
+      <section class="screen" data-screen="record-choice">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="home">‹</button>
+          <h2>记录梦境</h2>
+        </div>
+        <div class="spacer-20"></div>
+        <div class="card">
+          <h3>你想怎么记录这场梦？</h3>
+          <p>先把最先想起来的碎片留下，AI 会在后续继续追问并整理。</p>
+        </div>
+        <div class="spacer-16"></div>
+        <div class="choice-grid">
+          <div class="choice-card" data-go="record-text">
+            <h3>文字记录</h3>
+            <p>适合已经记得主要内容，想快速把场景、人物和情绪写下来。</p>
+          </div>
+          <div class="choice-card" data-go="record-voice">
+            <h3>语音记录</h3>
+            <p>适合刚醒来来不及整理，只想先把梦说出来。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="record-text">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="record-choice">‹</button>
+          <h2>文字记录</h2>
+        </div>
+        <div class="card">
+          <h3>先写下你还记得的部分</h3>
+          <p>不用一次写完整，先把最模糊但最重要的片段留下来。</p>
+        </div>
+        <div class="spacer-16"></div>
+        <div class="input-panel">
+          <textarea id="dreamInput">我梦到自己在一列很旧的火车上，车厢里坐着小时候的同学，但大家都不说话。窗外一直在下暴雨，车好像永远也到不了站。</textarea>
+          <div class="spacer-16"></div>
+          <div class="tag-row">
+            <button class="tag">人物</button>
+            <button class="tag">地点</button>
+            <button class="tag">情绪</button>
+            <button class="tag">结尾</button>
+          </div>
+          <div class="spacer-16"></div>
+          <button class="ghost-btn" data-go="record-voice">切换语音输入</button>
+        </div>
+        <div class="sticky-cta">
+          <button class="primary-btn" data-go="ai-chat">交给 AI 整理</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="record-voice">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="record-choice">‹</button>
+          <h2>语音记录</h2>
+        </div>
+        <div class="recording-stage">
+          <p class="muted">把你记得的梦先说出来</p>
+          <div class="record-orb">◉</div>
+          <h2 style="margin-bottom:8px;">正在记录梦境碎片...</h2>
+          <p class="muted">醒来后的第一分钟最珍贵，先说，不用整理。</p>
+          <div class="spacer-20"></div>
+          <div class="wave"></div>
+        </div>
+        <div class="card">
+          <h3>实时转写</h3>
+          <p>“我在一个旧火车上，外面下很大的雨，好像有小学同学坐在对面，但他们都不看我……”</p>
+        </div>
+        <div class="action-row">
+          <button class="secondary-btn" style="width:48%;">重新录制</button>
+          <button class="primary-btn" style="width:48%;" data-go="ai-chat">继续下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="ai-chat">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="record-text">‹</button>
+          <h2>AI 帮你还原梦境</h2>
+        </div>
+        <div class="progress-card">
+          <div class="detail-meta">
+            <span>已补全 68%</span>
+            <span class="muted">再补充 1-2 个细节更完整</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+        <div class="chat-list">
+          <div class="bubble user">我梦到自己在一列很旧的火车上，车厢里坐着小时候的同学，但大家都不说话。</div>
+          <div class="bubble ai">梦里还有谁和你在一起？他们给你的感觉是熟悉、陌生，还是有点压迫？</div>
+          <div class="bubble user">大部分是认识的人，但大家像在故意躲着我，气氛有点诡异。</div>
+          <div class="bubble ai">你当时最强烈的感受是什么？害怕、困惑，还是像在等什么事情发生？</div>
+          <div class="bubble user">有点害怕，也有点熟悉，好像知道这列车永远到不了站。</div>
+          <div class="bubble ai">窗外或者车厢里，有没有特别不真实的画面？这会帮助我还原梦的氛围。</div>
+        </div>
+        <div class="input-panel">
+          <input type="text" value="窗外一直是同一段暴雨夜景，像在原地循环。" />
+          <div class="spacer-16"></div>
+          <div class="action-row">
+            <button class="mini-action">语音补充</button>
+            <button class="mini-action">换个问题</button>
+            <button class="mini-action">跳过</button>
+          </div>
+        </div>
+        <div class="sticky-cta">
+          <button class="primary-btn" data-go="result">生成整理结果</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="result">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="ai-chat">‹</button>
+          <h2>整理结果</h2>
+        </div>
+        <div class="result-head">
+          <span class="badge">整理完成</span>
+          <p class="muted">这场差点消失的梦，已经被留下来了</p>
+        </div>
+        <div class="card">
+          <h3>雨夜列车上的旧同学</h3>
+          <p>你梦见自己困在一列似乎永远不会到站的旧火车上，儿时的同学沉默地坐在车厢里，窗外的暴雨夜景不断重复，带来一种熟悉又压迫的循环感。</p>
+        </div>
+        <div class="card">
+          <h3>完整梦境文本</h3>
+          <p>我坐在一列很旧的火车上，车厢里全是小时候的同学。大家都认识我，却没有一个人愿意开口，好像所有人都在等什么事情发生。窗外一直在下暴雨，最奇怪的是风景始终没有变，像整列车被困在同一段夜里，永远到不了终点。我知道自己应该下车，但又隐约觉得，只要下车就会失去什么。</p>
+        </div>
+        <div class="card">
+          <h3>梦境标签</h3>
+          <div class="tag-row">
+            <span class="tag">火车</span>
+            <span class="tag">童年</span>
+            <span class="tag">暴雨</span>
+            <span class="tag">循环</span>
+            <span class="tag">悬疑</span>
+          </div>
+        </div>
+        <div class="action-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="primary-btn" data-go="image">生成图片</button>
+          <button class="secondary-btn">生成视频</button>
+          <button class="secondary-btn">保存</button>
+          <button class="secondary-btn" data-go="publish">公开分享</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="image">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="result">‹</button>
+          <h2>梦境图像</h2>
+        </div>
+        <div class="image-preview"></div>
+        <div class="card">
+          <h3>雨夜列车上的旧同学</h3>
+          <p>旧火车在暴雨夜穿过无人的城市，沉默的童年同学坐在车厢里，所有窗外风景像卡住的胶片一样不断重复。</p>
+        </div>
+        <div class="tag-row">
+          <span class="tag">朦胧</span>
+          <span class="tag">超现实</span>
+          <span class="tag">电影感</span>
+        </div>
+        <div class="spacer-16"></div>
+        <div class="action-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="secondary-btn">重新生成</button>
+          <button class="secondary-btn">换种风格</button>
+          <button class="secondary-btn">保存图片</button>
+          <button class="primary-btn" data-go="publish">去分享</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="publish">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="result">‹</button>
+          <h2>分享这场梦</h2>
+        </div>
+        <div class="card">
+          <div class="author-row">
+            <div>
+              <h3>发布预览</h3>
+              <p>会以梦境卡片形式出现在广场</p>
+            </div>
+            <span class="tag">匿名可开</span>
+          </div>
+          <div class="post-cover"></div>
+          <h3>雨夜列车上的旧同学</h3>
+          <p>一列永远到不了站的旧火车，沉默的童年同学，和不断重复的暴雨夜景。</p>
+        </div>
+        <div class="card">
+          <h3>补充一句感受</h3>
+          <input type="text" value="像在跟过去的某段记忆擦肩而过。" />
+        </div>
+        <div class="card">
+          <h3>选择标签</h3>
+          <div class="tag-row">
+            <span class="tag">悬疑</span>
+            <span class="tag">童年</span>
+            <span class="tag">重复梦</span>
+            <span class="tag">超现实</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="toggle-row"><span>匿名发布</span><span class="toggle"></span></div>
+          <div class="spacer-16"></div>
+          <div class="toggle-row"><span>公开可见</span><span class="toggle"></span></div>
+          <div class="spacer-16"></div>
+          <div class="toggle-row"><span>允许他人转发</span><span class="toggle"></span></div>
+        </div>
+        <div class="sticky-cta">
+          <button class="primary-btn" data-go="square">发布到广场</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="square">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar">
+          <div>
+            <p class="muted">梦境广场</p>
+            <h2>今天大家都梦见了什么</h2>
+          </div>
+          <button class="icon-btn">⌕</button>
+        </div>
+        <div class="filter-row" style="margin-bottom:14px;">
+          <span class="tag">推荐</span>
+          <span class="tag">治愈</span>
+          <span class="tag">悬疑</span>
+          <span class="tag">童年</span>
+          <span class="tag">重复梦</span>
+        </div>
+        <div class="post-card" data-go="dream-detail">
+          <div class="author-row">
+            <div class="author-left">
+              <div class="avatar">M</div>
+              <div>
+                <strong>暮色邮差</strong>
+                <p class="muted">7 分钟前</p>
+              </div>
+            </div>
+            <span class="tag">匿名</span>
+          </div>
+          <div class="post-cover"></div>
+          <h3>雨夜列车上的旧同学</h3>
+          <p class="muted">一列永远到不了站的旧火车，沉默的童年同学，还有不断重复的暴雨夜景。</p>
+          <div class="action-row">
+            <span class="action-stat">♡ 248</span>
+            <span class="action-stat">☰ 41</span>
+            <span class="action-stat">↗ 19</span>
+          </div>
+        </div>
+        <div class="post-card">
+          <div class="author-row">
+            <div class="author-left">
+              <div class="avatar">N</div>
+              <div>
+                <strong>南岛早雾</strong>
+                <p class="muted">15 分钟前</p>
+              </div>
+            </div>
+            <span class="tag">治愈</span>
+          </div>
+          <div class="post-cover" style="background:linear-gradient(145deg, rgba(99,224,164,0.45), rgba(93,225,255,0.2)), linear-gradient(180deg, rgba(5,8,20,0.3), rgba(5,8,20,0.65));"></div>
+          <h3>海边捡回一只会发光的鲸鱼</h3>
+          <p class="muted">梦里我把一只迷路的小鲸鱼抱回岸上，它像月光一样会自己发亮。</p>
+          <div class="action-row">
+            <span class="action-stat">♡ 132</span>
+            <span class="action-stat">☰ 18</span>
+            <span class="action-stat">↗ 7</span>
+          </div>
+        </div>
+        <nav class="bottom-nav">
+          <button data-go="home"><span>首页</span></button>
+          <button class="active" data-go="square"><span>广场</span></button>
+          <button class="center" data-go="record-choice"><span>记录</span></button>
+          <button data-go="profile"><span>我的</span></button>
+        </nav>
+      </section>
+
+      <section class="screen" data-screen="dream-detail">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar center-title">
+          <button class="back-btn" data-back="square">‹</button>
+          <h2>梦境详情</h2>
+        </div>
+        <div class="card">
+          <div class="author-row">
+            <div class="author-left">
+              <div class="avatar">M</div>
+              <div>
+                <strong>匿名做梦者</strong>
+                <p class="muted">今天 06:28</p>
+              </div>
+            </div>
+            <span class="tag">匿名</span>
+          </div>
+        </div>
+        <div class="post-cover" style="height:220px;margin:0 0 14px;"></div>
+        <div class="card">
+          <h3>雨夜列车上的旧同学</h3>
+          <div class="spacer-16"></div>
+          <div class="tag-row">
+            <span class="tag">悬疑</span>
+            <span class="tag">童年</span>
+            <span class="tag">暴雨</span>
+          </div>
+          <div class="spacer-16"></div>
+          <p>我坐在一列很旧的火车上，车厢里全是小时候的同学。大家都认识我，却没有一个人愿意开口，好像所有人都在等什么事情发生。窗外一直在下暴雨，最奇怪的是风景始终没有变，像整列车被困在同一段夜里，永远到不了终点。</p>
+          <div class="spacer-16"></div>
+          <div class="action-row">
+            <span class="action-stat">♡ 248</span>
+            <span class="action-stat">☰ 41</span>
+            <span class="action-stat">↗ 19</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>评论</h3>
+          <div class="spacer-16"></div>
+          <div class="comment-card" style="padding:12px;">
+            <div class="comment-row">
+              <strong>雾中的猫</strong>
+              <span class="muted">3 分钟前</span>
+            </div>
+            <div class="spacer-16"></div>
+            <p>“永远到不了站”这个意象太有梦的感觉了，像被困在记忆里。</p>
+          </div>
+          <div class="spacer-12"></div>
+          <div class="comment-card" style="padding:12px;">
+            <div class="comment-row">
+              <strong>月亮邮局</strong>
+              <span class="muted">刚刚</span>
+            </div>
+            <div class="spacer-16"></div>
+            <p>这种沉默的童年同学真的很诡异，但画面感非常强。</p>
+          </div>
+        </div>
+        <div class="sticky-cta">
+          <button class="primary-btn" data-go="record-choice">我也记录一场</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="profile">
+        <div class="status-bar"><span>9:41</span><span>5G 87%</span></div>
+        <div class="topbar">
+          <div class="author-left">
+            <div class="avatar">你</div>
+            <div>
+              <h2>我的梦境</h2>
+              <p class="muted">连续记录 3 天</p>
+            </div>
+          </div>
+          <button class="icon-btn">⚙</button>
+        </div>
+        <div class="stats">
+          <div class="stat-box">
+            <span class="muted">梦境总数</span>
+            <strong>12</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted">获得互动</span>
+            <strong>389</strong>
+          </div>
+        </div>
+        <div class="spacer-20"></div>
+        <div class="card">
+          <h3>本周记录</h3>
+          <p>周一、周三、周四都有新梦境。你最近最常出现的关键词是“雨”、“火车”、“旧同学”。</p>
+        </div>
+        <div class="card">
+          <h3>我的梦境库</h3>
+          <p>06/11 雨夜列车上的旧同学</p>
+          <p>06/10 沉到海底的图书馆</p>
+          <p>06/08 会发光的鲸鱼来敲门</p>
+        </div>
+        <nav class="bottom-nav">
+          <button data-go="home"><span>首页</span></button>
+          <button data-go="square"><span>广场</span></button>
+          <button class="center" data-go="record-choice"><span>记录</span></button>
+          <button class="active" data-go="profile"><span>我的</span></button>
+        </nav>
+      </section>
+    </div>
+
+    <aside class="side-panel">
+      <h2>每日梦境</h2>
+      <p>这是一版直接可点击的移动端网页原型，重点验证“记录梦境 -> AI 补全 -> 生成内容 -> 分享广场”的主路径。右侧区域用来快速跳页，方便你讲方案时演示不同页面。</p>
+
+      <div class="panel-block">
+        <h3>快速跳转</h3>
+        <div class="screen-list">
+          <button class="screen-jump active" data-go="welcome">启动页</button>
+          <button class="screen-jump" data-go="home">首页</button>
+          <button class="screen-jump" data-go="record-choice">记录方式</button>
+          <button class="screen-jump" data-go="record-text">文字记录</button>
+          <button class="screen-jump" data-go="record-voice">语音记录</button>
+          <button class="screen-jump" data-go="ai-chat">AI追问</button>
+          <button class="screen-jump" data-go="result">整理结果</button>
+          <button class="screen-jump" data-go="image">生成图片</button>
+          <button class="screen-jump" data-go="publish">发布页</button>
+          <button class="screen-jump" data-go="square">广场</button>
+          <button class="screen-jump" data-go="dream-detail">详情页</button>
+          <button class="screen-jump" data-go="profile">我的</button>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h3>这版已经包含</h3>
+        <div class="feature-list">
+          <div>移动端单页原型，模拟 App 页面切换</div>
+          <div>首页、记录、AI 追问、结果、图片、分享、广场、详情、我的</div>
+          <div>可直接本地预览，适合拿来确认方向和继续迭代</div>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h3>下一步可继续加</h3>
+        <div class="feature-list">
+          <div>更高保真的视觉和插画氛围</div>
+          <div>视频生成中的状态页和假播放页</div>
+          <div>更完整的梦境库、日历和个人主页</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const screens = document.querySelectorAll(".screen");
+    const jumpers = document.querySelectorAll("[data-go]");
+    const historyStack = [];
+
+    function showScreen(name, pushHistory = true) {
+      const current = document.querySelector(".screen.active");
+      if (pushHistory && current && current.dataset.screen !== name) {
+        historyStack.push(current.dataset.screen);
+      }
+
+      screens.forEach((screen) => {
+        const active = screen.dataset.screen === name;
+        screen.classList.toggle("active", active);
+        if (active) {
+          screen.scrollTop = 0;
+        }
+      });
+
+      document.querySelectorAll(".screen-jump").forEach((button) => {
+        button.classList.toggle("active", button.dataset.go === name);
+      });
+    }
+
+    jumpers.forEach((button) => {
+      button.addEventListener("click", () => showScreen(button.dataset.go));
+    });
+
+    document.querySelectorAll("[data-back]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = historyStack.pop() || button.dataset.back || "home";
+        showScreen(target, false);
+      });
+    });
+  </script>
+</body>
+</html>
